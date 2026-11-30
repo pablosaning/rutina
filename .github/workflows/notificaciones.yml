@@ -1,0 +1,27 @@
+name: Enviar notificaciones rutina
+
+on:
+  schedule:
+    # Se ejecuta cada madrugada a las 01:00 UTC (02:00 o 03:00 en España)
+    - cron: '0 1 * * *'
+  workflow_dispatch:
+
+jobs:
+  programar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar archivos del repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Instalar requests
+        run: pip install requests
+
+      - name: Programar notificaciones del dia
+        env:
+          NTFY_TOPIC: ${{ vars.NTFY_TOPIC }}
+        run: python programar_notificaciones.py
