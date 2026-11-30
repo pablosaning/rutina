@@ -1,0 +1,17 @@
+{
+  "propósito": "Soy un hombre conforme al corazón de Dios, diligente y dueño de mi palabra. No busco consuelo barato, busco obediencia y resultados.",
+  "bloques": [
+    {"hora": "06:00", "tarea": "Bloque Espiritual (La Primicia): Oración, café y lectura bíblica", "duracion_min": 45},
+    {"hora": "06:45", "tarea": "Bloque Físico: Calistenia (4-5 rondas) y creatina", "duracion_min": 45},
+    {"hora": "07:30", "tarea": "Aseo y preparación: Ducha y mesa despejada", "duracion_min": 30},
+    {"hora": "08:00", "tarea": "Bloque 1 de Estudio Profundo (ciclos 50/10)", "duracion_min": 330},
+    {"hora": "13:30", "tarea": "Comida + Desconexión Sana (sin pantallas y libro físico)", "duracion_min": 90},
+    {"hora": "15:00", "tarea": "Repaso Ligero / Tareas Mecánicas", "duracion_min": 90},
+    {"hora": "16:30", "tarea": "Pausa con Dios (Recarga): Silencio, oración o prédica", "duracion_min": 30},
+    {"hora": "17:00", "tarea": "Bloque 2 de Estudio Profundo (ciclos 50/10)", "duracion_min": 180},
+    {"hora": "20:00", "tarea": "Caminata Nocturna (10.000 pasos sin pantallas)", "duracion_min": 75},
+    {"hora": "21:15", "tarea": "Cena, Ducha Templada y Cierre (preparar mañana)", "duracion_min": 75},
+    {"hora": "22:30", "tarea": "Desconexión final y límite Discord (corte 23:00)", "duracion_min": 30},
+    {"hora": "23:00", "tarea": "Descanso fijo (móvil fuera o modo avión)", "duracion_min": 420}
+  ]
+}

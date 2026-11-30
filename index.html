@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0b0c10" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Ahora" />
+  <title>Ahora</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background-color: #0b0c10;
+      color: #f3f4f6;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 2.5rem 1.5rem 2rem;
+      text-align: center;
+    }
+    .reloj {
+      font-size: 1.4rem;
+      color: #6b7280;
+      letter-spacing: 0.08em;
+      font-variant-numeric: tabular-nums;
+    }
+    .centro {
+      margin: auto 0;
+      display: flex;
+      flex-direction: column;
+      gap: 1.2rem;
+    }
+    .etiqueta {
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.2em;
+      color: #38bdf8;
+      font-weight: 700;
+    }
+    .tarea-actual {
+      font-size: clamp(2rem, 8vw, 4.2rem);
+      font-weight: 800;
+      line-height: 1.15;
+      color: #ffffff;
+    }
+    .tiempo-restante {
+      font-size: 1.25rem;
+      color: #9ca3af;
+    }
+    .siguiente {
+      margin-top: 1.5rem;
+      padding-top: 1.2rem;
+      border-top: 1px solid #1f2937;
+      font-size: 1rem;
+      color: #9ca3af;
+    }
+    .siguiente strong {
+      color: #e5e7eb;
+    }
+    .proposito {
+      font-size: 0.9rem;
+      color: #6b7280;
+      font-style: italic;
+      max-width: 42ch;
+      margin: 1.5rem auto 0;
+      line-height: 1.45;
+    }
+  </style>
+</head>
+<body>
+  <div class="reloj" id="reloj">--:--</div>
+
+  <main class="centro">
+    <div class="etiqueta">Ahora</div>
+    <h1 class="tarea-actual" id="tarea">Cargando rutina...</h1>
+    <div class="tiempo-restante" id="restante"></div>
+    <div class="siguiente" id="siguiente"></div>
+  </main>
+
+  <footer class="proposito" id="proposito"></footer>
+
+  <script>
+    let datosRutina = null;
+
+    function aMinutos(horaStr) {
+      const [h, m] = horaStr.split(":").map(Number);
+      return h * 60 + m;
+    }
+
+    function formatearRestante(mins) {
+      const h = Math.floor(mins / 60);
+      const m = mins % 60;
+      if (h > 0 && m > 0) return `Quedan ${h}h ${m}min`;
+      if (h > 0) return `Quedan ${h}h`;
+      return `Quedan ${m} min`;
+    }
+
+    function actualizarVista() {
+      const ahora = new Date();
+      const hh = String(ahora.getHours()).padStart(2, "0");
+      const mm = String(ahora.getMinutes()).padStart(2, "0");
+      document.getElementById("reloj").textContent = `${hh}:${mm}`;
+
+      if (!datosRutina) return;
+
+      const proposito = datosRutina["propósito"] || datosRutina["proposito"] || "";
+      document.getElementById("proposito").textContent = proposito ? `"${proposito}"` : "";
+
+      const ahoraMin = ahora.getHours() * 60 + ahora.getMinutes();
+      const bloques = [...datosRutina.bloques].sort((a, b) => aMinutos(a.hora) - aMinutos(b.hora));
+
+      let bloqueActual = null;
+      let minutosRestantes = 0;
+
+      for (const b of bloques) {
+        const inicio = aMinutos(b.hora);
+        const fin = inicio + b.duracion_min;
+
+        if (fin <= 1440) {
+          if (ahoraMin >= inicio && ahoraMin < fin) {
+            bloqueActual = b;
+            minutosRestantes = fin - ahoraMin;
+            break;
+          }
+        } else {
+          const finManana = fin - 1440;
+          if (ahoraMin >= inicio || ahoraMin < finManana) {
+            bloqueActual = b;
+            const ahoraAjustado = ahoraMin < finManana ? ahoraMin + 1440 : ahoraMin;
+            minutosRestantes = fin - ahoraAjustado;
+            break;
+          }
+        }
+      }
+
+      let proximo = bloques.find(b => aMinutos(b.hora) > ahoraMin) || bloques[0];
+
+      if (bloqueActual) {
+        document.getElementById("tarea").textContent = bloqueActual.tarea;
+        document.getElementById("restante").textContent = formatearRestante(minutosRestantes);
+      } else {
+        document.getElementById("tarea").textContent = "Sin bloque asignado";
+        document.getElementById("restante").textContent = "Tiempo libre";
+      }
+
+      if (proximo) {
+        document.getElementById("siguiente").innerHTML =
+          `Siguiente (${proximo.hora}): <strong>${proximo.tarea}</strong>`;
+      }
+    }
+
+    async function cargarRutina() {
+      try {
+        const res = await fetch(`./rutina.json?v=${Date.now()}`);
+        if (!res.ok) throw new Error("No se encontró rutina.json");
+        datosRutina = await res.json();
+        actualizarVista();
+      } catch (err) {
+        document.getElementById("tarea").textContent = "Error al cargar rutina.json";
+        document.getElementById("restante").textContent = err.message;
+      }
+    }
+
+    cargarRutina();
+    setInterval(actualizarVista, 30000);
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) actualizarVista();
+    });
+  </script>
+</body>
+</html>
